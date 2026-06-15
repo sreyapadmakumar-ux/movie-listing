@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineStream - Movie Dashboard</title>
+    <!-- Tailwind CSS Engine CDN for modern layout utility classes -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for sleek UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="overflow-hidden h-screen w-screen">
+
+    <div class="grid grid-cols-[70px_220px_1fr_320px] h-full w-full">
+        
+        <!-- LEFT APPS DOCK -->
+        <aside class="bg-[#0e0d12] flex flex-col items-center py-6 border-r border-[#23212b]">
+            <div class="text-[#ff2134] text-2xl mb-10">
+                <i class="fa-solid fa-clapperboard"></i>
+            </div>
+            <div class="flex flex-col gap-6 flex-grow" id="dock-icons-container">
+                <div class="dock-btn text-white text-xl cursor-pointer p-2 rounded-lg bg-red-600/20" data-stream="netflix"><i class="fa-brands fa-netflix text-[#db0000]"></i></div>
+                <div class="dock-btn text-gray-500 text-xl cursor-pointer p-2 rounded-lg hover:text-white" data-stream="hulu"><i class="fa-brands fa-hulu text-[#1ce783]"></i></div>
+                <div class="dock-btn text-gray-500 text-xl cursor-pointer p-2 rounded-lg hover:text-white" data-stream="disney"><i class="fa-solid fa-tv"></i></div>
+            </div>
+            <div class="w-9 h-9 border border-dashed border-gray-600 rounded-full flex items-center justify-center text-gray-400 cursor-pointer">
+                <i class="fa-solid fa-plus"></i>
+            </div>
+        </aside>
+
+        <!-- MAIN NAVIGATION SIDEBAR -->
+        <aside class="bg-[#1c1a24] p-6 flex flex-col gap-8 border-r border-[#23212b]">
+            <div>
+                <span class="text-xs font-bold tracking-widest text-gray-500 block mb-4">MENU</span>
+                <ul class="flex flex-col gap-4 text-sm text-gray-400">
+                    <li class="sidebar-btn text-white font-semibold flex items-center gap-3 cursor-pointer" data-view="home"><i class="fa-solid fa-house w-5 text-[#ff2134]"></i> Home</li>
+                    <li class="sidebar-btn flex items-center gap-3 cursor-pointer hover:text-white" data-view="discovery"><i class="fa-solid fa-compass w-5"></i> Discovery</li>
+                    <li class="sidebar-btn flex items-center gap-3 cursor-pointer hover:text-white" data-view="top_rated"><i class="fa-solid fa-star w-5"></i> Top Rated</li>
+                </ul>
+            </div>
+            <div class="mt-auto">
+                <ul class="flex flex-col gap-4 text-sm text-gray-400">
+                    <li class="flex items-center gap-3 cursor-pointer hover:text-white"><i class="fa-solid fa-gear w-5"></i> Settings</li>
+                    <li class="text-red-500 flex items-center gap-3 cursor-pointer mt-2" id="sidebar-logout-trigger"><i class="fa-solid fa-right-from-bracket w-5"></i> Logout</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="p-8 overflow-y-auto custom-scrollbar flex flex-col gap-8">
+            <!-- Top Sub-Header Navigation Tabs -->
+            <header class="flex justify-between items-center">
+                <nav class="flex gap-6 text-sm font-medium text-gray-400" id="sub-nav-wrapper">
+                    <a href="#" class="sub-link text-white border-b-2 border-white pb-1" data-type="movie">Movies</a>
+                    <a href="#" class="sub-link hover:text-white" data-type="tv">Series</a>
+                    <a href="#" class="sub-link hover:text-white" data-type="anime">TV Shows</a>
+                </nav>
+                <div class="flex gap-5 text-gray-400 text-lg cursor-pointer">
+                    <i class="fa-solid fa-tower-broadcast hover:text-white transition"></i>
+                    <i class="fa-solid fa-bell hover:text-white transition"></i>
+                </div>
+            </header>
+
+            <!-- Dynamic Search Results Section -->
+            <section id="search-section" class="hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold tracking-wide">Search Results</h2>
+                    <span class="text-xs text-gray-400 cursor-pointer hover:text-white" id="clear-search-btn">Clear <i class="fa-solid fa-xmark ml-1"></i></span>
+                </div>
+                <div class="grid grid-cols-4 gap-4" id="search-grid"></div>
+            </section>
+
+            <!-- Trending Section -->
+            <section class="movie-section">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold tracking-wide" id="trending-title-node">Trending Movies</h2>
+                </div>
+                <div class="grid grid-cols-2 gap-5" id="trending-grid"></div>
+            </section>
+
+            <!-- Continue Watching Section -->
+            <section class="movie-section">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold tracking-wide">Continue Watching</h2>
+                </div>
+                <div class="grid grid-cols-3 gap-4" id="continue-grid"></div>
+            </section>
+
+            <!-- Lower Grid Content Filter Target Section -->
+            <section class="movie-section">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold tracking-wide" id="lower-grid-title">Top Rated Matches</h2>
+                </div>
+                <div class="grid grid-cols-4 gap-4" id="top-rated-grid"></div>
+            </section>
+        </main>
+
+        <!-- RIGHT UTILITY SIDEBAR -->
+        <aside class="bg-[#1c1a24] p-6 flex flex-col gap-6 border-l border-[#23212b]">
+            <!-- Dynamic Profile Card Area -->
+            <div class="flex items-center gap-4 bg-[#13121a] p-3 rounded-xl border border-[#23212b]">
+                <div class="w-11 h-11 rounded-full bg-[#ff2134] text-white font-bold text-center flex items-center justify-center uppercase shadow" id="avatar-initial-node">?</div>
+                <div class="flex flex-col overflow-hidden max-w-[110px]">
+                    <span class="text-sm font-semibold truncate" id="profile-name-node">Guest User</span>
+                    <span class="text-xs text-gray-500 truncate" id="profile-email-node">Please log in</span>
+                </div>
+                <button class="bg-transparent border border-[#ff2134] px-3 py-1 text-xs rounded-full ml-auto hover:bg-[#ff2134] font-medium transition" id="header-login-btn">Login</button>
+            </div>
+
+            <!-- Search Bar Input wrapper -->
+            <div class="bg-[#13121a] rounded-xl flex items-center px-4 py-3 gap-3 border border-transparent focus-within:border-gray-700">
+                <i class="fa-solid fa-magnifying-glass text-gray-500"></i>
+                <input type="text" id="main-search-input" class="bg-transparent border-none text-white w-full text-sm outline-none placeholder-gray-600" placeholder="Search (e.g. Premalu, Aavesham)...">
+            </div>
+
+            <!-- Genres Category Chips List -->
+            <div>
+                <span class="text-xs font-bold text-gray-500 tracking-wider block mb-3">GENRE</span>
+                <div class="flex flex-wrap gap-2" id="genre-chips-box">
+                    <button class="genre-tag bg-red-600 text-white text-xs px-3 py-2 rounded-full cursor-pointer" data-genre="28">Action</button>
+                    <button class="genre-tag bg-[#13121a] text-gray-400 text-xs px-3 py-2 rounded-full hover:text-white cursor-pointer" data-genre="35">Comedy</button>
+                    <button class="genre-tag bg-[#13121a] text-gray-400 text-xs px-3 py-2 rounded-full hover:text-white cursor-pointer" data-genre="18">Drama</button>
+                    <button class="genre-tag bg-[#13121a] text-gray-400 text-xs px-3 py-2 rounded-full hover:text-white cursor-pointer" data-genre="10749">Romance</button>
+                    <button class="genre-tag bg-[#13121a] text-gray-400 text-xs px-3 py-2 rounded-full hover:text-white cursor-pointer" data-genre="12">Adventure</button>
+                    <button class="genre-tag bg-[#13121a] text-gray-400 text-xs px-3 py-2 rounded-full hover:text-white cursor-pointer" data-genre="27">Horror</button>
+                </div>
+            </div>
+
+            <!-- Bookmarked Snapshot Column -->
+            <div>
+                <span class="text-xs font-bold text-gray-500 tracking-wider block mb-3">BOOKMARKED</span>
+                <div class="flex flex-col gap-3" id="bookmark-sidebar-grid"></div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- POPUP AUTHENTICATION MODAL -->
+    <div class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[9999] hidden-modal" id="login-modal-overlay">
+        <div class="bg-[#1c1a24] border border-[#23212b] rounded-2xl w-[90%] max-w-[360px] p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-semibold">Sign In Securely</h3>
+                <i class="fa-solid fa-xmark text-gray-500 cursor-pointer text-lg hover:text-white" id="close-modal-icon"></i>
+            </div>
+            <form id="system-login-form" class="flex flex-col gap-4">
+                <div>
+                    <label class="text-xs text-gray-400 block mb-2">Gmail Address</label>
+                    <div class="bg-[#13121a] border border-[#23212b] rounded-lg p-3 flex items-center gap-3">
+                        <i class="fa-solid fa-envelope text-gray-600"></i>
+                        <input type="email" id="auth-email-input" class="bg-transparent border-none text-white text-sm w-full outline-none" placeholder="name@gmail.com" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 block mb-2">Password</label>
+                    <div class="bg-[#13121a] border border-[#23212b] rounded-lg p-3 flex items-center gap-3">
+                        <i class="fa-solid fa-lock text-gray-600"></i>
+                        <input type="password" class="bg-transparent border-none text-white text-sm w-full outline-none" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="bg-[#ff2134] text-white font-semibold text-sm py-3 rounded-lg mt-2 cursor-pointer hover:bg-red-600 transition">Log In</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+:root {
+    --bg-deep: #13121a;
+    --bg-surface: #1c1a24;
+    --accent-red: #ff2134;
+    --text-muted: #74727e;
+}
+
+body {
+    background-color: var(--bg-deep);
+    color: #ffffff;
+}
+
+/* Custom platform-native look scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #45434d;
+    border-radius: 10px;
+}
+
+/* Display rules for handling hidden modals cleanly */
+.hidden-modal {
+    display: none !important;
+}
+
+/* Card item structural overlays and actions tracking transitions */
+.movie-card-glow {
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+}
+
+.movie-card-glow:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+}
